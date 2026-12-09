@@ -25,10 +25,10 @@ const BOTTOM = 512;
 /** idv7lol's own accent, the cyan of its logo. */
 const ACCENT = '#22d3ee';
 const GOOD = '#34d378';
-const MODERN_TABS = ['Themes', 'Store', 'Data', 'Status', 'Signals', 'Renderer', 'About'];
-/** How many tabs come before the four text pages (Status, Signals, Renderer, About). */
+const MODERN_TABS = ['Themes', 'Store', 'Data', 'Status', 'Signals', 'Renderer', 'About', 'Log'];
+/** How many tabs come before the text pages (Status, Signals, Renderer, About, Log). */
 const TEXT_TABS_FROM = 3;
-const CLASSIC_PAGES = 4;
+const CLASSIC_PAGES = 5;
 
 const FOLD = {
   á: 'a',
@@ -783,13 +783,54 @@ function aboutPage(cv, t, m) {
   ].forEach((l, i) => drawLabel(cv, l, 48, 160 + i * 36, 17, t.text));
 }
 
-/** One of the four text pages (0 Status, 1 Signals, 2 Renderer, 3 About), with the app's title. */
+const LOG_ROWS = 13;
+const LOG_COLOURS = { warn: '#f5b83d', error: '#ff5a5a' };
+
+/**
+ * The app's log, newest first (logs.js recent): m.log = [{ time, level, text }], m.logNote = the
+ * header's second half (filter, where the whole log is), m.logFrom = the first line shown.
+ */
+function logPage(cv, t, m) {
+  const drawLabel = labels(m.format);
+  const lines = m.log || [];
+  const from = Math.max(0, Math.min(m.logFrom || 0, Math.max(0, lines.length - LOG_ROWS)));
+  drawLabel(cv, 'Log  ·  newest first, times UTC  ·  ' + (m.logNote || ''), 48, 120, 18, t.dim, {
+    font: 'bold',
+  });
+  if (!lines.length) {
+    drawLabel(cv, 'Nothing logged yet.', 48, 160, 17, t.text);
+    return;
+  }
+  lines.slice(from, from + LOG_ROWS).forEach((l, i) => {
+    const lvl = String(l.level || '');
+    const colour = /ERR|FATAL|PANIC/.test(lvl)
+      ? LOG_COLOURS.error
+      : /WARN/.test(lvl)
+        ? LOG_COLOURS.warn
+        : t.text;
+    const y = 154 + i * 25;
+    label(cv, l.time, 48, y, 16, t.dim);
+    label(cv, lvl.replace(/^SDK_/, 'SDK ').slice(0, 9), 142, y, 16, colour, { font: 'bold' });
+    label(cv, ascii(String(l.text)).slice(0, 130), 246, y, 16, colour);
+  });
+  drawLabel(
+    cv,
+    'lines ' + (from + 1) + '-' + Math.min(lines.length, from + LOG_ROWS) + ' of ' + lines.length,
+    48,
+    490,
+    13,
+    t.dim,
+  );
+}
+
+/** One of the text pages (0 Status, 1 Signals, 2 Renderer, 3 About, 4 Log), with the app's title. */
 function textPage(cv, t, n, m) {
   label(cv, 'idv7lol ' + m.version, 48, 86, 34, t.text, { font: 'bold' });
   if (n === 0) statusPage(cv, t, m);
   else if (n === 1) signalsPage(cv, t, m);
   else if (n === 2) rendererPage(cv, t, m);
-  else aboutPage(cv, t, m);
+  else if (n === 3) aboutPage(cv, t, m);
+  else logPage(cv, t, m);
 }
 
 module.exports = {
@@ -816,6 +857,8 @@ module.exports = {
   storePage,
   dataPage,
   textPage,
+  logPage,
+  LOG_ROWS,
   label,
   labels,
 };

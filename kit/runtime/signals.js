@@ -92,8 +92,14 @@ async function watch(iface, instance, handlers, log, opts) {
                 p.getValue(f, 3000).then((v) => handlers[f](v)).catch(() => {});
             }
         });
+        // (logged: an app's Log page then says which car service it reached and which it never did)
+        const note = (a) => {
+            if (!!a === res.available) return;
+            res.available = !!a;
+            if (log) log[a ? 'info' : 'warn']('service ' + iface + ': ' + (a ? 'available' : 'not available'));
+        };
         await nativeTick(() => {
-            try { return p.subscribeToAvailability((a) => { res.available = !!a; if (a) setImmediate(fetchAll); }); } catch (e) { return null; /* older binding */ }
+            try { return p.subscribeToAvailability((a) => { note(a); if (a) setImmediate(fetchAll); }); } catch (e) { return null; /* older binding */ }
         });
         for (const f of fields) {
             try {
@@ -102,7 +108,9 @@ async function watch(iface, instance, handlers, log, opts) {
                 if (log) log.warn('subscribe ' + iface + '.' + f + ': ' + e);
             }
         }
-        if (p.isAvailable && p.isAvailable()) { res.available = true; fetchAll(); }
+        if (p.isAvailable && p.isAvailable()) { note(true); fetchAll(); }
+        // a service the car never offers (one this model or its software does not have) says nothing: say it once
+        setTimeout(() => { if (!down && !res.available && log) log.warn('service ' + iface + ': no answer from the car after 30 s (this car may not have it)'); }, 30000);
         if (opts && opts.pollMs && !down) poll = setInterval(() => { if (res.available) setImmediate(fetchAll); }, opts.pollMs);
     } catch (e) {
         uncount();

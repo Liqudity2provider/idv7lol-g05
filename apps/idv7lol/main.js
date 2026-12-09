@@ -36,6 +36,7 @@ const thumbs = require('./thumbs');
 const driveThemes = require('./drive_themes');
 const checkControl = require('./check_control');
 const { DriveRecorder } = require('./drive_recorder');
+const logs = require('./logs');
 
 const G = require('./kit/gauges');
 const { getLanguage, t: translate } = require('./kit/i18n');
@@ -47,6 +48,9 @@ const APP_ID = 'idv7lol';
 const formatLabel = getLanguage() === 'zh-CN' ? translate : page.ascii;
 const STORE_TAB = page.MODERN_TABS.indexOf('Store');
 const DATA_TAB = page.MODERN_TABS.indexOf('Data');
+const LOG_TAB = page.MODERN_TABS.indexOf('Log');
+/** The Log page among the text pages (page.textPage n). */
+const LOG_PAGE = LOG_TAB - page.TEXT_TABS_FROM;
 // the store looks for the catalog, then for themes sent from a phone, this often while it shows
 const STORE_LOOK_MS = 15000;
 // and for the catalog again once the one on show is this old (half a minute when the tab opens)
@@ -355,6 +359,18 @@ mgu.run({
       settings.get('recordDrive') === 'on' && vehicle.live() && !vehicle.car.data().demo;
     setInterval(() => recorder.tick(vehicle.store, Date.now(), recordOn()), 100);
     setInterval(() => recorder.copyToSticks(), 30000);
+    // the whole log to idv7lol/logs on a stick with an idv7lol folder (logs.js), for a computer
+    const logDir = ctx.dataDir || process.cwd();
+    setInterval(() => logs.copyToSticks(logDir, ['/media', '/run/media'], log), 30000);
+    let logFrom = 0; // Log page: the first line shown, 0 = the newest
+    const logWarnOnly = () => settings.get('logFilter') === 'warn';
+    const logSize = () => {
+      try {
+        return fs.statSync(path.join(logDir, logs.FILE)).size;
+      } catch (_e) {
+        return 0;
+      }
+    };
 
     let unitsShown = groups().join(',');
     /** Draw the layout again when the units changed, and only then: a rebuild flashes the cluster. */
@@ -713,7 +729,15 @@ mgu.run({
       } else {
         const n = modern ? tab - page.TEXT_TABS_FROM : textPageNo;
         const now = Date.now();
+        const logLines = n === LOG_PAGE ? logs.recent(logDir, { warnOnly: logWarnOnly() }) : [];
+        if (n === LOG_PAGE)
+          logFrom = Math.max(0, Math.min(logFrom, logLines.length - page.LOG_ROWS));
         page.textPage(cv, t, n, {
+          log: logLines,
+          logFrom,
+          logNote:
+            (logWarnOnly() ? 'warnings only' : 'all lines') +
+            '  ·  tap top/bottom half to page  ·  whole log: USB idv7lol/logs',
           format: formatLabel,
           version,
           state,
@@ -872,7 +896,10 @@ mgu.run({
           vehicle.status().demo,
           vehicle.live(),
         );
-      // the text pages show values and their ages: twice a second (About: never by itself)
+      // the text pages show values and their ages: twice a second (About: never by itself; Log: when
+      // the log grows or is paged)
+      else if ((modern ? tab - page.TEXT_TABS_FROM : textPageNo) === LOG_PAGE)
+        parts.push(logSize(), logFrom, logWarnOnly());
       else if ((modern ? tab - page.TEXT_TABS_FROM : textPageNo) !== 3)
         parts.push(Math.floor(Date.now() / 500));
       return parts.join('|');
@@ -915,6 +942,16 @@ mgu.run({
       ctx.onTouch((phase, x, y) => {
         if (phase === 1) {
           touchDown = null;
+          // Log page: a tap in its upper half shows newer lines, in its lower half older ones
+          const onLog = classic() ? textPageNo === LOG_PAGE : tab === LOG_TAB;
+          if (onLog && y >= page.TOP && y <= page.BOTTOM) {
+            logFrom = Math.max(
+              0,
+              logFrom + (y < (page.TOP + page.BOTTOM) / 2 ? -1 : 1) * (page.LOG_ROWS - 1),
+            );
+            show();
+            return true;
+          }
           if (classic() || tab !== 0 || y < page.TOP || y > page.BOTTOM) return false;
           touchDown = { x, y, far: 0 };
           return true;

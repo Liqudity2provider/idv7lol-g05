@@ -2,7 +2,7 @@
   "id": "idv7lol",
   "title": "idv7lol",
   "description": "Your own layout on the whole instrument cluster: themes made with idv7lol Studio, drawn by the cluster itself",
-  "version": "0.2.36",
+  "version": "0.2.37",
   "maxDiskUsage": 52428800,
   "startType": "autostart",
   "mguInternet": true,
@@ -390,6 +390,16 @@
       "options": [
         ["off", "Off"],
         ["on", "On (for the Studio; copied to USB idv7lol/recordings)"]
+      ]
+    },
+    {
+      "key": "logFilter",
+      "label": "Log page",
+      "type": "choice",
+      "default": "all",
+      "options": [
+        ["all", "All lines"],
+        ["warn", "Warnings and errors only"]
       ]
     },
     {
