@@ -1015,6 +1015,11 @@ describe('vehicle helpers', () => {
     expect(driveModeOf('???')).toBe(null);
   });
 
+  it('reads a mode from payload values only, never from member names', () => {
+    expect(driveModeOf({ statusSwitchDriveDynamicSport: 0, displayBoostPressure: 3 })).toBe(null);
+    expect(driveModeOf({ sportDisplay: { state: 'COMFORT' } })).toBe('COMFORT');
+  });
+
   it("reads FES's drive mode by BMW name or wire number (Sport+ is SPORT_EXPERT, 2)", () => {
     const of = (m: unknown) => driveModeOf({ actualValueModeDrivingExperience: m });
     expect(of('SPORT_EXPERT')).toBe('SPORT_PLUS');

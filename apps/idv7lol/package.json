@@ -1,6 +1,6 @@
 {
   "name": "@idv7lol/mgu-app",
-  "version": "0.2.45",
+  "version": "0.2.46",
   "private": true,
   "description": "idv7lol app for the BMW iDrive 7 head unit (built on the unit by the MGU Store with kit/tools/build.py). CommonJS for Node 8.",
   "license": "GPL-3.0-or-later",

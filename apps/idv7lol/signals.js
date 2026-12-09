@@ -99,9 +99,20 @@ function driveModeOf(raw) {
     if (Object.prototype.hasOwnProperty.call(MODE_BY_KEY, key)) return MODE_BY_KEY[key];
     if (typeof v === 'number') return null;
   }
-  const text = typeof v === 'string' ? v : JSON.stringify(v || '');
-  for (const [re, mode] of DRIVE_MODES) if (re.test(text)) return mode;
+  // Only the payload's values count, never its member names: statusSwitchDriveDynamicSport2,
+  // read when FES has been quiet, has "Sport" in its members' names and read SPORT in any mode
+  // (a G05 in Comfort showed Sport, 2026-12-09).
+  const texts = typeof v === 'string' ? [v] : stringValues(v, []);
+  for (const [re, mode] of DRIVE_MODES) if (texts.some((t) => re.test(t))) return mode;
   return null;
+}
+
+/** The string values in a payload, at any depth (member names left out). */
+function stringValues(v, out) {
+  if (typeof v === 'string') out.push(v);
+  else if (v && typeof v === 'object')
+    for (const k of Object.keys(v)) if (out.length < 64) stringValues(v[k], out);
+  return out;
 }
 
 /*
