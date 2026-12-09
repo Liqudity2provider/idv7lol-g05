@@ -3,14 +3,22 @@
 module.exports = {
   "themes": [
     {
-      "id": "idv7lol-giallo",
-      "name": "IDV7LOL Giallo",
-      "module": "theme_idv7lol_giallo",
+      "id": "m-view",
+      "name": "M View",
+      "module": "theme_m_view",
       "palettes": [
-        "giallo",
-        "nero"
+        "m"
       ],
-      "thumb": "thumb_idv7lol_giallo.wad"
+      "thumb": "thumb_m_view.wad"
+    },
+    {
+      "id": "m-track",
+      "name": "M Track",
+      "module": "theme_m_track",
+      "palettes": [
+        "m"
+      ],
+      "thumb": "thumb_m_track.wad"
     },
     {
       "id": "idv7lol-lily-pad",
@@ -79,16 +87,6 @@ module.exports = {
       "thumb": "thumb_idv7lol_supercar_track.wad"
     },
     {
-      "id": "vdo-classic-m",
-      "name": "VDO Classic M",
-      "module": "theme_vdo_classic_m",
-      "palettes": [
-        "amber",
-        "sport"
-      ],
-      "thumb": "thumb_vdo_classic_m.wad"
-    },
-    {
       "id": "analog-sport",
       "name": "Analog Sport",
       "module": "theme_analog_sport",
@@ -108,15 +106,6 @@ module.exports = {
         "sport"
       ],
       "thumb": "thumb_classic_m_cluster.wad"
-    },
-    {
-      "id": "ct-aero",
-      "name": "Aero",
-      "module": "theme_ct_aero",
-      "palettes": [
-        "aero"
-      ],
-      "thumb": "thumb_ct_aero.wad"
     },
     {
       "id": "ct-apex",

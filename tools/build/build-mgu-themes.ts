@@ -38,17 +38,16 @@ async function writeFormatted(path: string, text: string): Promise<void> {
  * Every other theme reaches the car from the Studio or the site, on a USB stick.
  */
 const BUNDLED = [
-  'giallo',
+  'm-view',
+  'm-track',
   'lily-pad',
   'map-view',
   'modern',
   'neon-drive',
   'night-minimal',
   'supercar-track',
-  'vdo-classic-m',
   'community/analog-sport',
   'community/classic-m-cluster',
-  'community/ct-aero',
   'community/ct-apex',
   'community/digital-dash',
   'community/gt3',
@@ -64,7 +63,7 @@ const BUNDLED = [
  */
 const DISK_BUDGET = 12 * 1024 * 1024;
 /** The theme a new install starts with. */
-const DEFAULT_THEME = 'idv7lol-modern';
+const DEFAULT_THEME = 'm-view';
 const THEME_DIRS = BUNDLED.filter((d) => {
   const there = existsSync(join('themes', d, 'theme.json'));
   if (!there) console.error(`FAIL themes/${d}: no theme.json`);
