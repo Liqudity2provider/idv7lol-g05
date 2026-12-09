@@ -2,7 +2,7 @@
   "id": "idv7lol",
   "title": "idv7lol",
   "description": "Your own layout on the whole instrument cluster: themes made with idv7lol Studio, drawn by the cluster itself",
-  "version": "0.2.42",
+  "version": "0.2.43",
   "maxDiskUsage": 52428800,
   "startType": "autostart",
   "mguInternet": true,
