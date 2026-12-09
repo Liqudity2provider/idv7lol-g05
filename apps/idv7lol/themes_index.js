@@ -21,6 +21,15 @@ module.exports = {
       "thumb": "thumb_m_track.wad"
     },
     {
+      "id": "m-setup",
+      "name": "M Setup",
+      "module": "theme_m_setup",
+      "palettes": [
+        "m"
+      ],
+      "thumb": "thumb_m_setup.wad"
+    },
+    {
       "id": "idv7lol-lily-pad",
       "name": "Lily Pad",
       "module": "theme_idv7lol_lily_pad",

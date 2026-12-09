@@ -40,6 +40,7 @@ async function writeFormatted(path: string, text: string): Promise<void> {
 const BUNDLED = [
   'm-view',
   'm-track',
+  'm-setup',
   'lily-pad',
   'map-view',
   'modern',
@@ -60,8 +61,10 @@ const BUNDLED = [
  * 20 MiB and failed with E_APP_MANAGER_MAX_DISK_USAGE_EXCEEDED; app.json declares 50 MiB since
  * 0.2.29). Kept under the old limit all the same, the only one an install is known to pass: a
  * picture is stored as raw RGBA at the size it is drawn, so a wide backdrop takes megabytes.
+ * G05 fork: 16 MiB, for M View, M Track and M Setup; still under the kit's old default of 20 MiB
+ * that 0.2.27 failed at with 22.3 MB, and far under the 50 MiB app.json declares.
  */
-const DISK_BUDGET = 12 * 1024 * 1024;
+const DISK_BUDGET = 16 * 1024 * 1024;
 /** The theme a new install starts with. */
 const DEFAULT_THEME = 'm-view';
 const THEME_DIRS = BUNDLED.filter((d) => {
