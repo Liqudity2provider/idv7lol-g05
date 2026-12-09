@@ -7,8 +7,13 @@ const amb = require('./ambient.js') as {
     start(): Promise<void>;
     colour(v: object): void;
     choose(v: string): void;
+    put(n: number): void;
     status(): string;
     slot: number | null;
+  };
+  AmbientModes: new (o: object) => {
+    tick(mode: string | null, now: number): void;
+    settingChanged(key: string, now: number): void;
   };
   slotOf(raw: unknown): number | null;
   request(n: number): Record<string, unknown>;
@@ -93,5 +98,71 @@ describe('ambient', () => {
     gone.a.choose('4');
     expect(gone.lines.some((l) => l.includes('cannot reach the ambient light'))).toBe(true);
     expect(gone.lines.some((l) => l.includes('colour 4 not set'))).toBe(true);
+  });
+
+  describe('by drive mode', () => {
+    async function modes(settings: Record<string, string>) {
+      const c = fakeCar();
+      await c.a.start();
+      c.send({ statusMenuAmbientePanoramicRoofInteriorLighting: 'FARBAUSWAHL_2' });
+      const m = new amb.AmbientModes({
+        ambient: c.a,
+        get: (k: string) => settings[k],
+        log: { info: (l: string) => c.lines.push('I ' + l), warn: () => {} },
+      });
+      const slots = async () => {
+        await flush();
+        await flush();
+        return c.sets.map((x) => x.value.controlMenuAmbientePanoramicRoofInteriorLighting);
+      };
+      return { c, m, slots };
+    }
+
+    it('does nothing while no setting asks for it', async () => {
+      const { m, slots } = await modes({ ambient: 'leave', ambientFlash: '0' });
+      m.tick('COMFORT', 0);
+      m.tick('SPORT', 1000);
+      m.tick('SPORT', 3000);
+      expect(await slots()).toEqual([]);
+    });
+
+    it("sets a mode's colour once the mode holds, and the colour before for the others", async () => {
+      const { m, slots } = await modes({ ambientSport: '9', ambientComfort: 'same' });
+      m.tick('COMFORT', 0);
+      expect(await slots()).toEqual([]); // colour 2 is on already
+      m.tick('SPORT', 1000);
+      m.tick('COMFORT', 1500); // passed on the way: never counts
+      m.tick('SPORT', 1600);
+      m.tick('SPORT', 3200);
+      expect(await slots()).toEqual(['FARBAUSWAHL_9']);
+      m.tick('COMFORT', 4000);
+      m.tick('COMFORT', 5600);
+      expect(await slots()).toEqual(['FARBAUSWAHL_9', 'FARBAUSWAHL_2']);
+    });
+
+    it('flashes, then settles on the new mode colour', async () => {
+      const { m, slots } = await modes({
+        ambientSport: '9',
+        ambientFlash: '1',
+        ambientFlashColour: '4',
+      });
+      m.tick('COMFORT', 0);
+      m.tick('SPORT', 100);
+      m.tick('SPORT', 1600);
+      expect(await slots()).toEqual(['FARBAUSWAHL_4']);
+      m.tick(null, 2900);
+      expect(await slots()).toEqual(['FARBAUSWAHL_4', 'FARBAUSWAHL_9']);
+    });
+
+    it('shows a changed setting of the current mode at once', async () => {
+      const settings: Record<string, string> = { ambientSport: 'same' };
+      const { m, slots } = await modes(settings);
+      m.tick('SPORT', 0);
+      settings.ambientSport = '11';
+      m.settingChanged('ambientComfort', 10);
+      expect(await slots()).toEqual([]);
+      m.settingChanged('ambientSport', 20);
+      expect(await slots()).toEqual(['FARBAUSWAHL_11']);
+    });
   });
 });

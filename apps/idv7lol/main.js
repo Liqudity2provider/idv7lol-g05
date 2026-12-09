@@ -37,7 +37,7 @@ const driveThemes = require('./drive_themes');
 const checkControl = require('./check_control');
 const { DriveRecorder } = require('./drive_recorder');
 const logs = require('./logs');
-const { Ambient } = require('./ambient');
+const { Ambient, AmbientModes } = require('./ambient');
 
 const G = require('./kit/gauges');
 const { getLanguage, t: translate } = require('./kit/i18n');
@@ -112,6 +112,8 @@ mgu.run({
     // Settings > Ambient light: one of BMW's own colours, set when the setting changes (ambient.js)
     const ambient = new Ambient({ signals: ctx.signals, log, store: vehicle.store });
     ambient.start().catch((e) => log.warn('ambient: ' + e));
+    // ... and a colour per drive mode, with a flash on a change of mode (Settings)
+    const ambientModes = new AmbientModes({ ambient, get: (k) => settings.get(k), log });
 
     const library = new ThemeLibrary({ dataDir: ctx.dataDir || process.cwd(), log });
     const themeKeys = () => index.themes.map((t) => t.id).concat(library.list().map((t) => t.key));
@@ -356,6 +358,10 @@ mgu.run({
       }
       followChoice();
       followCheckControl();
+      // the light follows the car's own drive mode only: never demo data
+      const dm = vehicle.store.get('drive.mode');
+      const real = vehicle.live() && !vehicle.car.data().demo;
+      ambientModes.tick(real && dm && dm.valid ? dm.value : null, Date.now());
     }, 250);
 
     // "Record drives": the signals to a recording the Studio replays (drive_recorder.js)
@@ -646,6 +652,10 @@ mgu.run({
       if (k === 'ambient') {
         log.info('ambient: setting changed to ' + settings.get('ambient'));
         ambient.choose(settings.get('ambient'));
+      }
+      if (/^ambient./.test(String(k)) && k !== 'ambient') {
+        log.info('ambient: setting ' + k + ' changed to ' + settings.get(k));
+        ambientModes.settingChanged(k, Date.now());
       }
       if (k === 'palette') engine.recolour();
       // the store switched off: nothing more comes from the site, a download under way too

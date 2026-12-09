@@ -2,7 +2,7 @@
   "id": "idv7lol",
   "title": "idv7lol",
   "description": "Your own layout on the whole instrument cluster: themes made with idv7lol Studio, drawn by the cluster itself",
-  "version": "0.2.46",
+  "version": "0.2.47",
   "maxDiskUsage": 52428800,
   "startType": "autostart",
   "mguInternet": true,
@@ -411,6 +411,142 @@
       "default": "leave",
       "options": [
         ["leave", "Leave as it is (BMW menu)"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
+      ]
+    },
+    {
+      "key": "ambientComfort",
+      "label": "Ambient light in Comfort mode",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        ["same", "Same as Ambient light"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
+      ]
+    },
+    {
+      "key": "ambientSport",
+      "label": "Ambient light in Sport mode",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        ["same", "Same as Ambient light"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
+      ]
+    },
+    {
+      "key": "ambientSportPlus",
+      "label": "Ambient light in Sport+ mode",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        ["same", "Same as Ambient light"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
+      ]
+    },
+    {
+      "key": "ambientEcoPro",
+      "label": "Ambient light in Eco Pro mode",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        ["same", "Same as Ambient light"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
+      ]
+    },
+    {
+      "key": "ambientAdaptive",
+      "label": "Ambient light in Adaptive mode",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        ["same", "Same as Ambient light"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
+      ]
+    },
+    {
+      "key": "ambientFlash",
+      "label": "Ambient light: flash on a mode change",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        ["0", "Off"],
+        ["1", "Once"],
+        ["3", "Three times"]
+      ]
+    },
+    {
+      "key": "ambientFlashColour",
+      "label": "Ambient light: flash colour",
+      "type": "choice",
+      "default": "1",
+      "options": [
         ["1", "BMW colour 1"],
         ["2", "BMW colour 2"],
         ["3", "BMW colour 3"],

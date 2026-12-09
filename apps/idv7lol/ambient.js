@@ -16,7 +16,11 @@
  *   const a = new Ambient({ signals, log, store });  // signals: the kit's signals.js
  *   a.start();              watch the car's colour (logged; the store gets light.ambient.colour)
  *   a.choose('7' | 'leave') set colour 7, or leave the light as it is
+ *   a.put(7)                set colour 7 now, a later put() replacing one not sent yet
  *   a.status()              one line for the app's pages
+ *
+ * AmbientModes (below) sets a colour per drive mode and can flash the light when the mode
+ * changes (Settings: Ambient light in <mode> mode, Flash on a mode change, Flash colour).
  */
 const LIGHT = 'de.bmw.infotainment.misc.ComfortFunctionIuK';
 const SLOTS = 12;
@@ -118,6 +122,20 @@ class Ambient {
     this.next();
   }
 
+  /** The colour the car shows, or the one it took last if its status has not said so yet. */
+  shows() {
+    const l = this.lastSet;
+    return l && l.ok && this.now() - l.at < 10000 ? l.n : this.slot;
+  }
+
+  /** Set colour n now; while a request is under way the last put() waits for it. */
+  put(n) {
+    if (slotOf(n) === null) return;
+    if (!this.busy && this.want === null && n === this.shows()) return;
+    this.want = n;
+    this.next();
+  }
+
   next() {
     if (this.busy || this.want === null) return;
     const n = this.want;
@@ -186,4 +204,125 @@ class Ambient {
   }
 }
 
-module.exports = { Ambient, slotOf, request, choiceOf, LIGHT, SLOTS };
+/** [drive.mode value, setting key, name] for the colour per drive mode. */
+const MODES = [
+  ['COMFORT', 'ambientComfort', 'Comfort'],
+  ['SPORT', 'ambientSport', 'Sport'],
+  ['SPORT_PLUS', 'ambientSportPlus', 'Sport+'],
+  ['ECO_PRO', 'ambientEcoPro', 'Eco Pro'],
+  ['ADAPTIVE', 'ambientAdaptive', 'Adaptive'],
+];
+/** A new drive mode counts once it has held this long (the car passes modes on the way). */
+const MODE_HOLD_MS = 1500;
+/** How long the flash colour and the colour between flashes each stay on. */
+const FLASH_MS = 1200;
+
+/**
+ * The ambient light following the drive mode: each mode's colour from its setting ("same" =
+ * the Ambient light setting), and on a change of mode, if asked, the flash colour 1 or 3 times
+ * before the new mode's colour. Nothing is sent while no setting asks for it.
+ *
+ *   const m = new AmbientModes({ ambient, get: (key) => settings.get(key), log });
+ *   m.tick(driveMode, now)      every 250 ms or so, with drive.mode (or null)
+ *   m.settingChanged(key, now)  a setting changed: the current mode's colour at once
+ */
+class AmbientModes {
+  constructor(o) {
+    this.ambient = o.ambient;
+    this.get = o.get;
+    this.log = o.log;
+    this.mode = null;
+    this.pending = null;
+    this.since = 0;
+    this.steps = []; // { at, n }, in time order
+    this.home = null; // the colour the car showed before a mode first changed it
+  }
+
+  /**
+   * The colour drive mode `mode` asks for: its own setting, else the Ambient light setting, else
+   * the colour the car had before the modes changed it; null when none is known.
+   */
+  colourFor(mode) {
+    const row = MODES.filter((m) => m[0] === mode)[0];
+    const own = row ? slotOf(this.get(row[1])) : null;
+    if (own !== null) return own;
+    const base = choiceOf(this.get('ambient'));
+    return base !== null ? base : this.home;
+  }
+
+  /** Whether any drive mode has a colour of its own. */
+  anyOwn() {
+    return MODES.some((m) => slotOf(this.get(m[1])) !== null);
+  }
+
+  tick(mode, now) {
+    while (this.steps.length && this.steps[0].at <= now) this.ambient.put(this.steps.shift().n);
+    if (!mode) return;
+    if (mode === this.mode) {
+      this.pending = null;
+      return;
+    }
+    if (mode !== this.pending || now < this.since) {
+      this.pending = mode;
+      this.since = now;
+    }
+    if (this.mode !== null && now - this.since < MODE_HOLD_MS) return; // the first one counts at once
+    const was = this.mode;
+    this.mode = mode;
+    this.pending = null;
+    this.changed(was, now);
+  }
+
+  changed(was, now) {
+    const mode = this.mode;
+    const flashes = was === null ? 0 : Number(this.get('ambientFlash')) || 0;
+    const anyOwn = this.anyOwn();
+    if (!anyOwn && !flashes) return;
+    if (this.home === null) this.home = this.ambient.shows();
+    const target = anyOwn ? this.colourFor(mode) : null;
+    const back = target !== null ? target : this.ambient.shows();
+    const flash = slotOf(this.get('ambientFlashColour')) || 1;
+    this.steps = [];
+    if (flashes && back !== null) {
+      for (let i = 0; i < flashes; i++) {
+        this.steps.push({ at: now + 2 * i * FLASH_MS, n: flash });
+        this.steps.push({ at: now + (2 * i + 1) * FLASH_MS, n: back });
+      }
+    } else if (target !== null) this.steps.push({ at: now, n: target });
+    this.log.info(
+      'ambient: drive mode ' +
+        (was ? was + ' -> ' : '') +
+        mode +
+        (flashes && back !== null ? ', flash colour ' + flash + ' x' + flashes : '') +
+        (flashes && back === null ? ', no flash: the colour to return to is not known' : '') +
+        (target !== null ? ', colour ' + target : ''),
+    );
+    this.tick(null, now);
+  }
+
+  /** A setting changed: what the current drive mode now asks for, at once. */
+  settingChanged(key, now) {
+    if (!this.mode || !/^ambient(Comfort|Sport|SportPlus|EcoPro|Adaptive)$/.test(String(key)))
+      return;
+    const own = MODES.filter((m) => m[0] === this.mode)[0];
+    if (!own || own[1] !== key) return;
+    if (this.home === null) this.home = this.ambient.shows();
+    const n = this.colourFor(this.mode);
+    if (n === null) return;
+    this.steps = [{ at: now, n }];
+    this.tick(null, now);
+  }
+}
+
+module.exports = {
+  Ambient,
+  AmbientModes,
+  slotOf,
+  request,
+  choiceOf,
+  LIGHT,
+  SLOTS,
+  MODES,
+  MODE_HOLD_MS,
+  FLASH_MS,
+};
