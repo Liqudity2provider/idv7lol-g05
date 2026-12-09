@@ -37,6 +37,7 @@ const driveThemes = require('./drive_themes');
 const checkControl = require('./check_control');
 const { DriveRecorder } = require('./drive_recorder');
 const logs = require('./logs');
+const { Ambient } = require('./ambient');
 
 const G = require('./kit/gauges');
 const { getLanguage, t: translate } = require('./kit/i18n');
@@ -107,6 +108,10 @@ mgu.run({
       redline: 7000,
       onCheckControl: (v) => ccWindow.feed(v, Date.now()),
     });
+
+    // Settings > Ambient light: one of BMW's own colours, set when the setting changes (ambient.js)
+    const ambient = new Ambient({ signals: ctx.signals, log, store: vehicle.store });
+    ambient.start().catch((e) => log.warn('ambient: ' + e));
 
     const library = new ThemeLibrary({ dataDir: ctx.dataDir || process.cwd(), log });
     const themeKeys = () => index.themes.map((t) => t.id).concat(library.list().map((t) => t.key));
@@ -638,6 +643,10 @@ mgu.run({
         engine.setTheme(themeShown(), current.fonts);
       }
       if (k === 'units') followUnits();
+      if (k === 'ambient') {
+        log.info('ambient: setting changed to ' + settings.get('ambient'));
+        ambient.choose(settings.get('ambient'));
+      }
       if (k === 'palette') engine.recolour();
       // the store switched off: nothing more comes from the site, a download under way too
       if (k === 'store' && !storeOn()) store.cancel();
@@ -780,6 +789,7 @@ mgu.run({
           providers: vs.providers,
           recording:
             settings.get('recordDrive') === 'on' || recorder.list().length ? recorder.status() : '',
+          ambient: ambient.status(),
           usb:
             library.list().length +
             ' installed  ·  ' +

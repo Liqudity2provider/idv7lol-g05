@@ -708,12 +708,13 @@ function statusPage(cv, t, m) {
     ['USB themes', m.usb],
   ];
   if (m.recording) lines.push(['Recording', m.recording]);
+  if (m.ambient) lines.push(['Ambient light', m.ambient]);
   lines.push([
     'Safety',
     'Experimental software. Factory warnings stay on top. Deactivate here or uninstall from the MGU Store to restore everything.',
   ]);
-  // 9 or 10 rows: far enough apart that the last stays clear of the footer at y 500
-  const gap = lines.length > 9 ? 36 : 40;
+  // 9 to 11 rows: far enough apart that the last stays clear of the footer at y 500
+  const gap = lines.length > 10 ? 33 : lines.length > 9 ? 36 : 40;
   lines.forEach((l, i) => {
     drawLabel(cv, l[0], 48, 140 + i * gap, 20, t.dim, { font: 'bold' });
     drawLabel(
@@ -721,7 +722,11 @@ function statusPage(cv, t, m) {
       l[1],
       300,
       140 + i * gap,
-      l[0] === 'Safety' || l[0] === 'USB themes' || l[0] === 'Providers' || l[0] === 'Recording'
+      l[0] === 'Safety' ||
+        l[0] === 'USB themes' ||
+        l[0] === 'Providers' ||
+        l[0] === 'Recording' ||
+        l[0] === 'Ambient light'
         ? 16
         : 19,
       i === 0 && m.state.tone !== 'off' ? toneColour(t, m.state.tone) : t.text,

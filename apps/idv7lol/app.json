@@ -2,7 +2,7 @@
   "id": "idv7lol",
   "title": "idv7lol",
   "description": "Your own layout on the whole instrument cluster: themes made with idv7lol Studio, drawn by the cluster itself",
-  "version": "0.2.37",
+  "version": "0.2.38",
   "maxDiskUsage": 52428800,
   "startType": "autostart",
   "mguInternet": true,
@@ -33,6 +33,11 @@
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "ExteriorTemperature": "s"
+    },
+    "de.bmw.infotainment.misc.ComfortFunctionIuK": {
+      "_optional": "the interior ambient light's colour from BMW's own menu (Settings: Ambient light)",
+      "ambientLightInteriorColour": "w",
+      "statusAmbientLightInteriorColour": "rs"
     },
     "de.bmw.infotainment.misc.MDrive": {
       "_optional": "the gearbox S / M programme (cars without an M/S selector show D) and an M car's engine mode",
@@ -390,6 +395,27 @@
       "options": [
         ["off", "Off"],
         ["on", "On (for the Studio; copied to USB idv7lol/recordings)"]
+      ]
+    },
+    {
+      "key": "ambient",
+      "label": "Ambient light",
+      "type": "choice",
+      "default": "leave",
+      "options": [
+        ["leave", "Leave as it is (BMW menu)"],
+        ["1", "BMW colour 1"],
+        ["2", "BMW colour 2"],
+        ["3", "BMW colour 3"],
+        ["4", "BMW colour 4"],
+        ["5", "BMW colour 5"],
+        ["6", "BMW colour 6"],
+        ["7", "BMW colour 7"],
+        ["8", "BMW colour 8"],
+        ["9", "BMW colour 9"],
+        ["10", "BMW colour 10"],
+        ["11", "BMW colour 11"],
+        ["12", "BMW colour 12"]
       ]
     },
     {
